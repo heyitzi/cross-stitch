@@ -140,7 +140,7 @@
           </div>
           <button class="pattern-preview" type="button" data-modal-open>
             <img
-              src="/static/generator/assets/pattern-page-1.png"
+              src="{% if preview_image %}{{ preview_image }}{% else %}/static/generator/assets/pattern-page-1.png{% endif %}"
               alt="Pixelated dog with Christmas lights"
             />
             <span class="pattern-cta">Open full pattern</span>
@@ -225,7 +225,7 @@
         </div>
         <div class="modal-body">
           <img
-            src="/static/generator/assets/pattern-page-2.png"
+            src="{% if pattern_image %}{{ pattern_image }}{% else %}/static/generator/assets/pattern-page-2.png{% endif %}"
             alt="Full stitch chart"
           />
         </div>

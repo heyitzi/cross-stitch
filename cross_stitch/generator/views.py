@@ -1,4 +1,6 @@
 from uuid import uuid4
+import shutil
+import subprocess
 from django.http import FileResponse, Http404
 from django.shortcuts import render
 from django.conf import settings
@@ -22,6 +24,8 @@ def download_pattern(request, filename):
 
 def index(request):
     download_name = None
+    preview_image = None
+    pattern_image = None
     if request.method == "POST":
         form = PatternForm(request.POST, request.FILES)
         if form.is_valid():
@@ -43,11 +47,45 @@ def index(request):
             generate_pattern(image_path, output_path, grid_size, max_colors)
 
             download_name = output_path.name
+            preview_dir = settings.MEDIA_ROOT / "previews"
+            preview_dir.mkdir(parents=True, exist_ok=True)
+            preview_base = preview_dir / output_path.stem
+            if shutil.which("pdftoppm"):
+                try:
+                    subprocess.run(
+                        [
+                            "pdftoppm",
+                            "-f",
+                            "1",
+                            "-l",
+                            "2",
+                            "-png",
+                            str(output_path),
+                            str(preview_base),
+                        ],
+                        check=True,
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                    )
+                except subprocess.CalledProcessError:
+                    pass
+
+            preview_path = preview_dir / f"{output_path.stem}-1.png"
+            pattern_path = preview_dir / f"{output_path.stem}-2.png"
+            if preview_path.exists():
+                preview_image = f"{settings.MEDIA_URL}previews/{preview_path.name}"
+            if pattern_path.exists():
+                pattern_image = f"{settings.MEDIA_URL}previews/{pattern_path.name}"
     else:
         form = PatternForm()
 
     return render(
         request,
         "generator/index.html",
-        {"form": form, "download_name": download_name},
+        {
+            "form": form,
+            "download_name": download_name,
+            "preview_image": preview_image,
+            "pattern_image": pattern_image,
+        },
     )
