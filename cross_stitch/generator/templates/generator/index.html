@@ -123,6 +123,14 @@
               Pixelated preview generated from your source image. Click the preview to open the
               full stitch chart and download the PDF.
             </p>
+            {% if download_name %}
+              <div class="download-inline">
+                <p class="muted">Your pattern is ready.</p>
+                <a class="primary-button" href="{% url 'download_pattern' filename=download_name %}" download>
+                  Download PDF
+                </a>
+              </div>
+            {% endif %}
             <div class="stats">
               <div>
                 <p class="stat-value">128 x 128</p>

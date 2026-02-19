@@ -389,6 +389,13 @@ h1 {
   margin-top: 16px;
 }
 
+.download-inline {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .stat-value {
   margin: 0;
   font-weight: 600;
