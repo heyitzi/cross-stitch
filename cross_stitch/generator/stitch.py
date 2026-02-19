@@ -2,8 +2,16 @@ from math import sqrt
 from pathlib import Path
 from PIL import Image
 import numpy as np
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+from reportlab.platypus import (
+    PageBreak,
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+)
 from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet
 
 
@@ -65,7 +73,7 @@ DMC = {
     "740": ("Tangerine", (255, 139, 0)),
 }
 
-SYMBOLS = list("!@#$%^&*()-_=+[]{}<>?/|~.,:;")
+SYMBOLS = list("!@#$%^&*()-_=+[]{}<>?/|~.,:;ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
 
 
 def quantize(rgb, step):
@@ -73,6 +81,7 @@ def quantize(rgb, step):
 
 
 def nearest_dmc(rgb):
+    rgb = tuple(int(c) for c in rgb)
     best_code = None
     best_dist = 1e9
     for code, (_, dmc_rgb) in DMC.items():
@@ -81,6 +90,69 @@ def nearest_dmc(rgb):
             best_dist = d
             best_code = code
     return best_code
+
+
+def symbol_for_index(index):
+    if index < len(SYMBOLS):
+        return SYMBOLS[index]
+
+    base = len(SYMBOLS)
+    first = SYMBOLS[index // base - 1]
+    second = SYMBOLS[index % base]
+    return f"{first}{second}"
+
+
+def table_cell_size(grid_size, usable_width, usable_height):
+    base = int(min(usable_width, usable_height) / grid_size)
+    return max(4, min(14, base))
+
+
+def add_preview_table(story, quant_pixels, grid_size, cell):
+    preview = [["" for _ in range(grid_size)] for _ in range(grid_size)]
+    table = Table(preview, colWidths=cell, rowHeights=cell)
+    style_cmds = [("BOX", (0, 0), (-1, -1), 0.8, colors.black)]
+
+    for y in range(grid_size):
+        for x in range(grid_size):
+            rgb = tuple(quant_pixels[y, x])
+            style_cmds.append(
+                ("BACKGROUND", (x, y), (x, y), colors.Color(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255))
+            )
+            style_cmds.append(("GRID", (x, y), (x, y), 0.15, colors.black))
+            if (x + 1) % 10 == 0:
+                style_cmds.append(("LINEAFTER", (x, 0), (x, -1), 0.8, colors.black))
+            if (y + 1) % 10 == 0:
+                style_cmds.append(("LINEBELOW", (0, y), (-1, y), 0.8, colors.black))
+
+    table.setStyle(TableStyle(style_cmds))
+    story.append(table)
+
+
+def add_symbol_table(story, pattern, quant_pixels, grid_size, cell):
+    table = Table(pattern, colWidths=cell, rowHeights=cell)
+    style_cmds = [
+        ("BOX", (0, 0), (-1, -1), 0.8, colors.black),
+        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("FONTNAME", (0, 0), (-1, -1), "Courier-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), max(4, int(cell * 0.58))),
+        ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+    ]
+
+    for y in range(grid_size):
+        for x in range(grid_size):
+            rgb = tuple(quant_pixels[y, x])
+            style_cmds.append(
+                ("BACKGROUND", (x, y), (x, y), colors.Color(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255))
+            )
+            style_cmds.append(("GRID", (x, y), (x, y), 0.15, colors.black))
+            if (x + 1) % 10 == 0:
+                style_cmds.append(("LINEAFTER", (x, 0), (x, -1), 0.8, colors.black))
+            if (y + 1) % 10 == 0:
+                style_cmds.append(("LINEBELOW", (0, y), (-1, y), 0.8, colors.black))
+
+    table.setStyle(TableStyle(style_cmds))
+    story.append(table)
 
 
 def generate_pattern(input_path, output_path, grid_size, color_step):
@@ -105,7 +177,7 @@ def generate_pattern(input_path, output_path, grid_size, color_step):
 
     color_to_symbol = {}
     for i, c in enumerate(palette):
-        color_to_symbol[c] = SYMBOLS[i % len(SYMBOLS)]
+        color_to_symbol[c] = symbol_for_index(i)
 
     pattern = []
     for y in range(grid_size):
@@ -116,41 +188,67 @@ def generate_pattern(input_path, output_path, grid_size, color_step):
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    doc = SimpleDocTemplate(str(output_path))
+    doc = SimpleDocTemplate(
+        str(output_path),
+        pagesize=A4,
+        leftMargin=24,
+        rightMargin=24,
+        topMargin=24,
+        bottomMargin=24,
+    )
     styles = getSampleStyleSheet()
     story = []
 
-    story.append(Paragraph("Cross Stitch Pattern", styles["Title"]))
+    cell = table_cell_size(grid_size, doc.width, doc.height - 130)
+
+    story.append(Paragraph("Cross Stitch Pattern Preview", styles["Title"]))
     story.append(Spacer(1, 10))
     story.append(Paragraph(f"{grid_size} × {grid_size} stitches", styles["Normal"]))
+    story.append(Paragraph("All stitches are full cross stitches.", styles["Normal"]))
     story.append(Spacer(1, 10))
+    add_preview_table(story, quant_pixels, grid_size, cell)
 
-    cell = 10
-    table = Table(pattern, colWidths=cell, rowHeights=cell)
-
-    style_cmds = []
-    for y in range(grid_size):
-        for x in range(grid_size):
-            rgb = tuple(quant_pixels[y, x])
-            style_cmds.append(
-                ("BACKGROUND", (x, y), (x, y), colors.Color(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255))
-            )
-            style_cmds.append(("BOX", (x, y), (x, y), 0.1, colors.black))
-
-    table.setStyle(TableStyle(style_cmds))
-    story.append(table)
+    story.append(PageBreak())
+    story.append(Paragraph("Cross Stitch Symbol Pattern", styles["Title"]))
+    story.append(Spacer(1, 10))
+    story.append(Paragraph("Use this chart to stitch. Every cell is one full cross.", styles["Normal"]))
+    story.append(Spacer(1, 10))
+    add_symbol_table(story, pattern, quant_pixels, grid_size, cell)
     story.append(Spacer(1, 20))
 
-    story.append(Paragraph("DMC Floss Legend", styles["Heading2"]))
+    story.append(PageBreak())
+    story.append(Paragraph("Floss Legend", styles["Title"]))
+    story.append(Spacer(1, 10))
+    story.append(Paragraph("Symbol to DMC color mapping.", styles["Normal"]))
+    story.append(Spacer(1, 10))
 
-    legend = [["Symbol", "DMC", "Name"]]
+    legend = [["Symbol", "Swatch", "DMC Code", "Color Name", "Stitches"]]
+    legend_rows = []
     for color, sym in color_to_symbol.items():
         code = palette_to_dmc[color]
         name = DMC[code][0]
-        legend.append([sym, code, name])
+        stitch_count = counts[color]
+        legend_rows.append((stitch_count, color, [sym, "", code, name, str(stitch_count)]))
 
-    legend_table = Table(legend)
-    legend_table.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.5, colors.black)]))
+    for _, _, row in sorted(legend_rows, key=lambda item: -item[0]):
+        legend.append(row)
+
+    legend_table = Table(legend, colWidths=[60, 60, 80, 260, 70])
+    style_cmds = [
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+        ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
+        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("ALIGN", (3, 1), (3, -1), "LEFT"),
+        ("FONTNAME", (0, 1), (0, -1), "Courier-Bold"),
+    ]
+
+    for row_index, (_, color, _) in enumerate(sorted(legend_rows, key=lambda item: -item[0]), start=1):
+        rgb = colors.Color(color[0] / 255, color[1] / 255, color[2] / 255)
+        style_cmds.append(("BACKGROUND", (1, row_index), (1, row_index), rgb))
+
+    legend_table.setStyle(TableStyle(style_cmds))
     story.append(legend_table)
 
     doc.build(story)
