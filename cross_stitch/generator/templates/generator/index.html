@@ -130,13 +130,37 @@
               </div>
             </div>
           </div>
-          <button class="pattern-preview" type="button" data-modal-open>
+          <button class="pattern-preview" type="button" data-preview-open>
             <img
               src="{% if preview_image %}{{ preview_image }}{% else %}/static/generator/assets/pattern-page-1.png{% endif %}"
               alt="Pixelated dog with Christmas lights"
             />
             <span class="pattern-cta">Open full pattern</span>
           </button>
+        </section>
+        <section class="pattern-viewer" data-preview-panel>
+          <div class="pattern-viewer-header">
+            <div>
+              <p class="section-title">Full pattern</p>
+              <h3>Dog with Christmas lights</h3>
+              <p class="muted">Preview the full PDF and download when ready.</p>
+            </div>
+            {% if download_name %}
+              <a class="primary-button" href="{% url 'download_pattern' filename=download_name %}" download>
+                Download PDF
+              </a>
+            {% else %}
+              <a class="primary-button" href="/static/generator/assets/pattern-reference.pdf" download>
+                Download PDF
+              </a>
+            {% endif %}
+          </div>
+          <div class="pattern-viewer-body">
+            <iframe
+              src="{% if download_name %}{% url 'download_pattern' filename=download_name %}{% else %}/static/generator/assets/pattern-reference.pdf{% endif %}"
+              title="Pattern PDF preview"
+            ></iframe>
+          </div>
         </section>
 
         <section class="tabs-section" data-tab-scope="feed">
@@ -205,39 +229,6 @@
       </main>
     </div>
 
-    <div class="modal" data-modal>
-      <div class="modal-backdrop" data-modal-close></div>
-      <div class="modal-card">
-        <div class="modal-header">
-          <div>
-            <p class="section-title">Full pattern</p>
-            <h3>Dog with Christmas lights</h3>
-          </div>
-          <button class="icon-button" type="button" data-modal-close>✕</button>
-        </div>
-        <div class="modal-body">
-          <img
-            src="{% if pattern_image %}{{ pattern_image }}{% else %}/static/generator/assets/pattern-page-2.png{% endif %}"
-            alt="Full stitch chart"
-          />
-        </div>
-        <div class="modal-footer">
-          <div>
-            <p class="muted">Download the printable PDF pattern.</p>
-          </div>
-          {% if download_name %}
-            <a class="primary-button" href="{% url 'download_pattern' filename=download_name %}" download>
-              Download PDF
-            </a>
-          {% else %}
-            <a class="primary-button" href="/static/generator/assets/pattern-reference.pdf" download>
-              Download PDF
-            </a>
-          {% endif %}
-        </div>
-      </div>
-    </div>
-
     <script>
       const range = document.querySelector('.range-row input');
       const rangeValue = document.querySelector('.range-value');
@@ -285,21 +276,11 @@
 
       updateFabricSize();
 
-      const modal = document.querySelector('[data-modal]');
-      document.querySelectorAll('[data-modal-open]').forEach((button) => {
+      const previewPanel = document.querySelector('[data-preview-panel]');
+      document.querySelectorAll('[data-preview-open]').forEach((button) => {
         button.addEventListener('click', () => {
-          modal.classList.add('is-active');
+          previewPanel?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
-      });
-      document.querySelectorAll('[data-modal-close]').forEach((button) => {
-        button.addEventListener('click', () => {
-          modal.classList.remove('is-active');
-        });
-      });
-      document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') {
-          modal.classList.remove('is-active');
-        }
       });
 
       const dropzone = document.getElementById('dropzone');
