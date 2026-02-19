@@ -22,7 +22,7 @@ from reportlab.lib.styles import getSampleStyleSheet
 INPUT_IMAGE = "input.png"          # path to source image
 OUTPUT_PDF = "cross_stitch.pdf"    # output pattern file
 GRID_SIZE = 50                     # stitches per side
-COLOR_STEP = 32                    # colour reduction strength
+MAX_COLORS = 32                    # maximum colors in the palette
 
 
 # ---------------- DMC RGB APPROX TABLE ----------------
@@ -92,9 +92,6 @@ DMC = {
 
 
 # ---------------- HELPERS ----------------
-def quantize(rgb, step):
-    return tuple((np.array(rgb)//step)*step)
-
 def nearest_dmc(rgb):
     best_code = None
     best_dist = 1e9
@@ -109,15 +106,13 @@ def nearest_dmc(rgb):
 # ---------------- IMAGE PROCESS ----------------
 img = Image.open(INPUT_IMAGE).convert("RGB")
 img = img.resize((GRID_SIZE, GRID_SIZE), Image.NEAREST)
-pixels = np.array(img)
-
-quant_pixels = np.zeros_like(pixels)
+quantized_img = img.quantize(colors=MAX_COLORS).convert("RGB")
+quant_pixels = np.array(quantized_img)
 counts = {}
 
 for y in range(GRID_SIZE):
     for x in range(GRID_SIZE):
-        q = quantize(pixels[y, x], COLOR_STEP)
-        quant_pixels[y, x] = q
+        q = tuple(quant_pixels[y, x])
         counts[q] = counts.get(q, 0) + 1
 
 palette = [c for c, _ in sorted(counts.items(), key=lambda x: -x[1])]
@@ -178,4 +173,3 @@ legend_table.setStyle(TableStyle([("GRID",(0,0),(-1,-1),0.5,colors.black)]))
 story.append(legend_table)
 
 doc.build(story)
-

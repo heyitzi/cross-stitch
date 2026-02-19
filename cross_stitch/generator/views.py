@@ -12,7 +12,7 @@ def index(request):
         if form.is_valid():
             image = form.cleaned_data["image"]
             grid_size = form.cleaned_data["grid_size"]
-            color_step = form.cleaned_data["color_step"]
+            max_colors = form.cleaned_data["max_colors"]
 
             upload_dir = settings.MEDIA_ROOT / "uploads"
             upload_dir.mkdir(parents=True, exist_ok=True)
@@ -25,7 +25,7 @@ def index(request):
             output_dir.mkdir(parents=True, exist_ok=True)
             output_path = output_dir / f"{uuid4().hex}_pattern.pdf"
 
-            generate_pattern(image_path, output_path, grid_size, color_step)
+            generate_pattern(image_path, output_path, grid_size, max_colors)
 
             return FileResponse(
                 output_path.open("rb"),

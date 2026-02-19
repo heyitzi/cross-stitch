@@ -76,10 +76,6 @@ DMC = {
 SYMBOLS = list("!@#$%^&*()-_=+[]{}<>?/|~.,:;ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
 
 
-def quantize(rgb, step):
-    return tuple((np.array(rgb) // step) * step)
-
-
 def nearest_dmc(rgb):
     rgb = tuple(int(c) for c in rgb)
     best_code = None
@@ -178,21 +174,19 @@ def add_symbol_table(story, pattern, quant_pixels, grid_size, cell):
     story.append(table)
 
 
-def generate_pattern(input_path, output_path, grid_size, color_step):
+def generate_pattern(input_path, output_path, grid_size, max_colors):
     input_path = Path(input_path)
     output_path = Path(output_path)
 
     img = Image.open(input_path).convert("RGB")
     img = img.resize((grid_size, grid_size), Image.NEAREST)
-    pixels = np.array(img)
-
-    quant_pixels = np.zeros_like(pixels)
+    quantized_img = img.quantize(colors=max_colors).convert("RGB")
+    quant_pixels = np.array(quantized_img)
     counts = {}
 
     for y in range(grid_size):
         for x in range(grid_size):
-            q = quantize(pixels[y, x], color_step)
-            quant_pixels[y, x] = q
+            q = tuple(quant_pixels[y, x])
             counts[q] = counts.get(q, 0) + 1
 
     palette = [c for c, _ in sorted(counts.items(), key=lambda x: -x[1])]

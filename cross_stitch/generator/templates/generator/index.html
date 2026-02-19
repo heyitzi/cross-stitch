@@ -24,8 +24,8 @@
             {{ form.grid_size }}
           </label>
           <label class="field">
-            <span>Color Step (palette reduction)</span>
-            {{ form.color_step }}
+            <span>Max Colors</span>
+            {{ form.max_colors }}
           </label>
           <button type="submit">Generate Pattern</button>
         </form>
@@ -35,7 +35,7 @@
         <ul>
           <li>Use simple images with strong contrast.</li>
           <li>Smaller grid sizes finish faster; larger sizes give more detail.</li>
-          <li>Higher color steps reduce the number of floss colors.</li>
+          <li>Lower max colors simplify the pattern and legend.</li>
         </ul>
       </section>
     </main>
