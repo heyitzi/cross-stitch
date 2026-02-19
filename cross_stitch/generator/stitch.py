@@ -102,6 +102,24 @@ def symbol_for_index(index):
     return f"{first}{second}"
 
 
+def symbol_text_color(rgb):
+    r, g, b = (c / 255 for c in rgb)
+
+    def to_linear(channel):
+        if channel <= 0.03928:
+            return channel / 12.92
+        return ((channel + 0.055) / 1.055) ** 2.4
+
+    r_lin = to_linear(r)
+    g_lin = to_linear(g)
+    b_lin = to_linear(b)
+    luminance = 0.2126 * r_lin + 0.7152 * g_lin + 0.0722 * b_lin
+
+    contrast_white = 1.05 / (luminance + 0.05)
+    contrast_black = (luminance + 0.05) / 0.05
+    return colors.white if contrast_white >= contrast_black else colors.black
+
+
 def table_cell_size(grid_size, usable_width, usable_height):
     base = int(min(usable_width, usable_height) / grid_size)
     return max(4, min(14, base))
@@ -136,7 +154,6 @@ def add_symbol_table(story, pattern, quant_pixels, grid_size, cell):
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ("FONTNAME", (0, 0), (-1, -1), "Courier-Bold"),
         ("FONTSIZE", (0, 0), (-1, -1), max(4, int(cell * 0.58))),
-        ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
     ]
 
     for y in range(grid_size):
@@ -145,6 +162,7 @@ def add_symbol_table(story, pattern, quant_pixels, grid_size, cell):
             style_cmds.append(
                 ("BACKGROUND", (x, y), (x, y), colors.Color(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255))
             )
+            style_cmds.append(("TEXTCOLOR", (x, y), (x, y), symbol_text_color(rgb)))
             style_cmds.append(("GRID", (x, y), (x, y), 0.15, colors.black))
             if (x + 1) % 10 == 0:
                 style_cmds.append(("LINEAFTER", (x, 0), (x, -1), 0.8, colors.black))
