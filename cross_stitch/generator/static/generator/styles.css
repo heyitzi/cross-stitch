@@ -479,6 +479,12 @@ h1 {
   gap: 20px;
 }
 
+.viewer-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
 .pattern-viewer-header h3 {
   margin: 6px 0 4px;
 }
@@ -488,6 +494,14 @@ h1 {
   border: 1px solid var(--line);
   overflow: hidden;
   background: #faf7f2;
+}
+
+.pattern-viewer-body.is-collapsed {
+  max-height: 0;
+  opacity: 0;
+  border-width: 0;
+  margin: 0;
+  pointer-events: none;
 }
 
 .pattern-viewer-body iframe {

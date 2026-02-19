@@ -145,17 +145,20 @@
               <h3>Dog with Christmas lights</h3>
               <p class="muted">Preview the full PDF and download when ready.</p>
             </div>
-            {% if download_name %}
-              <a class="primary-button" href="{% url 'download_pattern' filename=download_name %}" download>
-                Download PDF
-              </a>
-            {% else %}
-              <a class="primary-button" href="/static/generator/assets/pattern-reference.pdf" download>
-                Download PDF
-              </a>
-            {% endif %}
+            <div class="viewer-actions">
+              <button class="ghost-button" type="button" data-preview-toggle>Show preview</button>
+              {% if download_name %}
+                <a class="primary-button" href="{% url 'download_pattern' filename=download_name %}" download>
+                  Download PDF
+                </a>
+              {% else %}
+                <a class="primary-button" href="/static/generator/assets/pattern-reference.pdf" download>
+                  Download PDF
+                </a>
+              {% endif %}
+            </div>
           </div>
-          <div class="pattern-viewer-body">
+          <div class="pattern-viewer-body is-collapsed" data-preview-body>
             <iframe
               src="{% if download_name %}{% url 'download_pattern' filename=download_name %}{% else %}/static/generator/assets/pattern-reference.pdf{% endif %}"
               title="Pattern PDF preview"
@@ -277,11 +280,40 @@
       updateFabricSize();
 
       const previewPanel = document.querySelector('[data-preview-panel]');
+      const previewBody = document.querySelector('[data-preview-body]');
+      const previewToggle = document.querySelector('[data-preview-toggle]');
+
+      const openPreview = () => {
+        if (!previewBody || !previewToggle) return;
+        previewBody.classList.remove('is-collapsed');
+        previewToggle.textContent = 'Hide preview';
+      };
+
+      const closePreview = () => {
+        if (!previewBody || !previewToggle) return;
+        previewBody.classList.add('is-collapsed');
+        previewToggle.textContent = 'Show preview';
+      };
+
+      const togglePreview = () => {
+        if (!previewBody) return;
+        if (previewBody.classList.contains('is-collapsed')) {
+          openPreview();
+        } else {
+          closePreview();
+        }
+      };
+
       document.querySelectorAll('[data-preview-open]').forEach((button) => {
         button.addEventListener('click', () => {
+          openPreview();
           previewPanel?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
       });
+
+      if (previewToggle) {
+        previewToggle.addEventListener('click', togglePreview);
+      }
 
       const dropzone = document.getElementById('dropzone');
       const fileInput = document.getElementById('file-input');
