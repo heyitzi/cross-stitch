@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cross Stitch Pattern Generator</title>
+    <link rel="stylesheet" href="/static/generator/styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <section class="card">
+        <h1>Cross Stitch Pattern Generator</h1>
+        <p class="sub">
+          Upload an image and download a printable PDF pattern mapped to DMC floss colors.
+        </p>
+        <form method="post" enctype="multipart/form-data" class="form">
+          {% csrf_token %}
+          <label class="field">
+            <span>Image</span>
+            {{ form.image }}
+          </label>
+          <label class="field">
+            <span>Grid Size (stitches per side)</span>
+            {{ form.grid_size }}
+          </label>
+          <label class="field">
+            <span>Color Step (palette reduction)</span>
+            {{ form.color_step }}
+          </label>
+          <button type="submit">Generate Pattern</button>
+        </form>
+      </section>
+      <section class="help">
+        <h2>Tips</h2>
+        <ul>
+          <li>Use simple images with strong contrast.</li>
+          <li>Smaller grid sizes finish faster; larger sizes give more detail.</li>
+          <li>Higher color steps reduce the number of floss colors.</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>
