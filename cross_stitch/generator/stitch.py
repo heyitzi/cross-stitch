@@ -1,8 +1,10 @@
+from io import BytesIO
 from math import sqrt
 from pathlib import Path
 from PIL import Image
 import numpy as np
 from reportlab.platypus import (
+    Image as RLImage,
     PageBreak,
     SimpleDocTemplate,
     Paragraph,
@@ -174,6 +176,25 @@ def add_symbol_table(story, pattern, quant_pixels, grid_size, cell):
     story.append(table)
 
 
+def add_flat_preview_image(story, quantized_img, doc):
+    max_preview_size = 1200
+    scale = max(1, max_preview_size // max(quantized_img.size))
+    pixelated = quantized_img.resize(
+        (quantized_img.width * scale, quantized_img.height * scale),
+        Image.NEAREST,
+    )
+    image_buffer = BytesIO()
+    pixelated.save(image_buffer, format="PNG")
+    image_buffer.seek(0)
+
+    preview = RLImage(image_buffer)
+    max_width = doc.width
+    max_height = doc.height - 120
+    preview.drawWidth = min(max_width, max_height)
+    preview.drawHeight = preview.drawWidth
+    story.append(preview)
+
+
 def generate_pattern(input_path, output_path, grid_size, max_colors):
     input_path = Path(input_path)
     output_path = Path(output_path)
@@ -222,6 +243,13 @@ def generate_pattern(input_path, output_path, grid_size, max_colors):
 
     cell = table_cell_size(grid_size, doc.width, doc.height - 130)
 
+    story.append(Paragraph("Full Colour Preview", styles["Title"]))
+    story.append(Spacer(1, 10))
+    story.append(Paragraph("Pixelated full image without grid lines.", styles["Normal"]))
+    story.append(Spacer(1, 14))
+    add_flat_preview_image(story, quantized_img, doc)
+
+    story.append(PageBreak())
     story.append(Paragraph("Cross Stitch Pattern Preview", styles["Title"]))
     story.append(Spacer(1, 10))
     story.append(Paragraph(f"{grid_size} × {grid_size} stitches", styles["Normal"]))
