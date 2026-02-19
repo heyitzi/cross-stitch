@@ -3,49 +3,305 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Cross Stitch Pattern Generator</title>
+    <title>Cross Stitch Studio</title>
     <link rel="stylesheet" href="/static/generator/styles.css" />
   </head>
   <body>
-    <main class="page">
-      <section class="card">
-        <h1>Cross Stitch Pattern Generator</h1>
-        <p class="sub">
-          Upload an image and download a printable PDF pattern mapped to DMC floss colors.
-        </p>
-        <form method="post" enctype="multipart/form-data" class="form">
-          {% csrf_token %}
-          <div class="field">
-            <label for="id_image">Image</label>
-            <input type="file" name="image" id="id_image" accept="image/*" required />
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="sidebar-top">
+          <div class="brand">
+            <span class="brand-icon">CS</span>
+            <div>
+              <p class="brand-title">Cross Stitch Studio</p>
+              <p class="brand-sub">Create patterns with a clean, modern flow.</p>
+            </div>
           </div>
-          <div class="field">
-            <label for="id_grid_size">Grid Size (stitches per side)</label>
-            {{ form.grid_size }}
+        </div>
+        <div class="sidebar-card" data-tab-scope="size">
+          <p class="section-title">Upload</p>
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="file-input" accept="image/*" />
+            <div class="dropzone-content">
+              <p class="dropzone-title">Drop image here</p>
+              <p class="dropzone-sub">or click to browse your files</p>
+            </div>
           </div>
-          <div class="field">
-            <label for="id_max_colors">Max Colors</label>
-            {{ form.max_colors }}
+        </div>
+        <div class="sidebar-card">
+          <div class="section-title-row">
+            <p class="section-title">Options</p>
+            <span class="chip">DMC palette</span>
           </div>
-          <button type="submit">Generate Pattern</button>
-        </form>
-        {% if download_name %}
-          <div class="download">
-            <p>Your pattern is ready.</p>
-            <a href="{% url 'download_pattern' filename=download_name %}" target="_blank" rel="noopener" download>
-              Download PDF
-            </a>
+          <div class="tab-row" data-tab-group="size">
+            <button class="tab-button is-active" data-tab="grid">Grid size</button>
+            <button class="tab-button" data-tab="fabric">Fabric size</button>
           </div>
-        {% endif %}
-      </section>
-      <section class="help">
-        <h2>Tips</h2>
-        <ul>
-          <li>Use simple images with strong contrast.</li>
-          <li>Smaller grid sizes finish faster; larger sizes give more detail.</li>
-          <li>Lower max colors simplify the pattern and legend.</li>
-        </ul>
-      </section>
-    </main>
+          <div class="tab-panel is-active" data-tab-panel="grid">
+            <label class="field">
+              <span>Grid size</span>
+              <select>
+                <option>64 x 64</option>
+                <option>96 x 96</option>
+                <option>128 x 128</option>
+                <option>160 x 160</option>
+              </select>
+            </label>
+          </div>
+          <div class="tab-panel" data-tab-panel="fabric">
+            <div class="field-row">
+              <label class="field">
+                <span>Fabric width (cm)</span>
+                <input type="number" placeholder="24" />
+              </label>
+              <label class="field">
+                <span>Fabric height (cm)</span>
+                <input type="number" placeholder="30" />
+              </label>
+            </div>
+            <label class="field">
+              <span>Aida count</span>
+              <select>
+                <option>11 count</option>
+                <option>14 count</option>
+                <option>16 count</option>
+                <option>18 count</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span>Max colours</span>
+            <div class="range-row">
+              <input type="range" min="4" max="48" value="18" />
+              <span class="range-value">18</span>
+            </div>
+          </label>
+          <div class="toggle-row">
+            <div>
+              <p class="toggle-title">Make it private</p>
+              <p class="toggle-sub">Only you can see this pattern.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <button class="primary-button" type="button">Generate pattern</button>
+        </div>
+        <div class="sidebar-card hint-card">
+          <p class="section-title">Quick tips</p>
+          <ul>
+            <li>Use high contrast images for the best stitches.</li>
+            <li>Smaller grids stitch faster. Bigger grids add detail.</li>
+            <li>Keep colour count low for clean, modern patterns.</li>
+          </ul>
+        </div>
+      </aside>
+
+      <main class="dashboard">
+        <header class="dashboard-header">
+          <div>
+            <p class="eyebrow">Dashboard</p>
+            <h1>Explore clean, modern cross stitch patterns.</h1>
+          </div>
+          <div class="header-actions">
+            <button class="ghost-button" type="button">History</button>
+            <button class="ghost-button" type="button">Share</button>
+          </div>
+        </header>
+
+        <section class="featured-panel">
+          <div class="featured-info">
+            <p class="section-title">Featured pattern</p>
+            <h2>Dog with Christmas lights</h2>
+            <p class="muted">
+              Pixelated preview generated from your source image. Click the preview to open the
+              full stitch chart and download the PDF.
+            </p>
+            <div class="stats">
+              <div>
+                <p class="stat-value">128 x 128</p>
+                <p class="stat-label">Grid</p>
+              </div>
+              <div>
+                <p class="stat-value">18</p>
+                <p class="stat-label">Colours</p>
+              </div>
+              <div>
+                <p class="stat-value">Aida 14</p>
+                <p class="stat-label">Fabric</p>
+              </div>
+            </div>
+          </div>
+          <button class="pattern-preview" type="button" data-modal-open>
+            <img
+              src="/static/generator/assets/pattern-page-1.png"
+              alt="Pixelated dog with Christmas lights"
+            />
+            <span class="pattern-cta">Open full pattern</span>
+          </button>
+        </section>
+
+        <section class="tabs-section" data-tab-scope="feed">
+          <div class="tab-row" data-tab-group="feed">
+            <button class="tab-button is-active" data-tab="ideas">Explore ideas</button>
+            <button class="tab-button" data-tab="creations">Your creations</button>
+          </div>
+          <div class="tab-panel is-active" data-tab-panel="ideas">
+            <div class="gallery">
+              <article class="gallery-card">
+                <div class="gallery-image warm"></div>
+                <div>
+                  <p class="card-title">Soft botanicals</p>
+                  <p class="card-sub">128 x 128 · 16 colours</p>
+                </div>
+              </article>
+              <article class="gallery-card">
+                <div class="gallery-image clay"></div>
+                <div>
+                  <p class="card-title">Coastal terracotta</p>
+                  <p class="card-sub">96 x 96 · 12 colours</p>
+                </div>
+              </article>
+              <article class="gallery-card">
+                <div class="gallery-image mist"></div>
+                <div>
+                  <p class="card-title">Winter fog</p>
+                  <p class="card-sub">64 x 64 · 8 colours</p>
+                </div>
+              </article>
+              <article class="gallery-card">
+                <div class="gallery-image dusk"></div>
+                <div>
+                  <p class="card-title">Evening skyline</p>
+                  <p class="card-sub">128 x 96 · 20 colours</p>
+                </div>
+              </article>
+            </div>
+          </div>
+          <div class="tab-panel" data-tab-panel="creations">
+            <div class="gallery">
+              <article class="gallery-card">
+                <div class="gallery-image white"></div>
+                <div>
+                  <p class="card-title">Minimalist line art</p>
+                  <p class="card-sub">72 x 72 · 6 colours</p>
+                </div>
+              </article>
+              <article class="gallery-card">
+                <div class="gallery-image emerald"></div>
+                <div>
+                  <p class="card-title">Evergreen wreath</p>
+                  <p class="card-sub">100 x 120 · 14 colours</p>
+                </div>
+              </article>
+              <article class="gallery-card">
+                <div class="gallery-image blush"></div>
+                <div>
+                  <p class="card-title">Studio still life</p>
+                  <p class="card-sub">96 x 128 · 18 colours</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal" data-modal>
+      <div class="modal-backdrop" data-modal-close></div>
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <p class="section-title">Full pattern</p>
+            <h3>Dog with Christmas lights</h3>
+          </div>
+          <button class="icon-button" type="button" data-modal-close>✕</button>
+        </div>
+        <div class="modal-body">
+          <img
+            src="/static/generator/assets/pattern-page-2.png"
+            alt="Full stitch chart"
+          />
+        </div>
+        <div class="modal-footer">
+          <div>
+            <p class="muted">Download the printable PDF pattern.</p>
+          </div>
+          <a class="primary-button" href="/static/generator/assets/pattern-reference.pdf" download>
+            Download PDF
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const range = document.querySelector('.range-row input');
+      const rangeValue = document.querySelector('.range-value');
+      if (range && rangeValue) {
+        range.addEventListener('input', () => {
+          rangeValue.textContent = range.value;
+        });
+      }
+
+      document.querySelectorAll('[data-tab-group]').forEach((group) => {
+        const buttons = group.querySelectorAll('[data-tab]');
+        buttons.forEach((button) => {
+          button.addEventListener('click', () => {
+            const tab = button.dataset.tab;
+            buttons.forEach((btn) => btn.classList.remove('is-active'));
+            button.classList.add('is-active');
+
+            const scope = group.closest('[data-tab-scope]');
+            if (!scope) return;
+
+            scope.querySelectorAll('[data-tab-panel]').forEach((panel) => {
+              if (panel.dataset.tabPanel === tab) {
+                panel.classList.add('is-active');
+              } else {
+                panel.classList.remove('is-active');
+              }
+            });
+          });
+        });
+      });
+
+      const modal = document.querySelector('[data-modal]');
+      document.querySelectorAll('[data-modal-open]').forEach((button) => {
+        button.addEventListener('click', () => {
+          modal.classList.add('is-active');
+        });
+      });
+      document.querySelectorAll('[data-modal-close]').forEach((button) => {
+        button.addEventListener('click', () => {
+          modal.classList.remove('is-active');
+        });
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          modal.classList.remove('is-active');
+        }
+      });
+
+      const dropzone = document.getElementById('dropzone');
+      const fileInput = document.getElementById('file-input');
+      if (dropzone && fileInput) {
+        dropzone.addEventListener('click', () => fileInput.click());
+        dropzone.addEventListener('dragover', (event) => {
+          event.preventDefault();
+          dropzone.classList.add('is-dragging');
+        });
+        dropzone.addEventListener('dragleave', () => {
+          dropzone.classList.remove('is-dragging');
+        });
+        dropzone.addEventListener('drop', (event) => {
+          event.preventDefault();
+          dropzone.classList.remove('is-dragging');
+          if (event.dataTransfer.files.length) {
+            fileInput.files = event.dataTransfer.files;
+          }
+        });
+      }
+    </script>
   </body>
 </html>
