@@ -182,25 +182,29 @@ def generate_pattern(input_path, output_path, grid_size, max_colors):
     img = img.resize((grid_size, grid_size), Image.NEAREST)
     quantized_img = img.quantize(colors=max_colors).convert("RGB")
     quant_pixels = np.array(quantized_img)
-    counts = {}
+    dmc_counts = {}
+    dmc_grid = []
 
     for y in range(grid_size):
+        row = []
         for x in range(grid_size):
             q = tuple(quant_pixels[y, x])
-            counts[q] = counts.get(q, 0) + 1
+            code = nearest_dmc(q)
+            row.append(code)
+            dmc_counts[code] = dmc_counts.get(code, 0) + 1
+        dmc_grid.append(row)
 
-    palette = [c for c, _ in sorted(counts.items(), key=lambda x: -x[1])]
-    palette_to_dmc = {c: nearest_dmc(c) for c in palette}
+    palette = [c for c, _ in sorted(dmc_counts.items(), key=lambda x: -x[1])]
 
     color_to_symbol = {}
-    for i, c in enumerate(palette):
-        color_to_symbol[c] = symbol_for_index(i)
+    for i, code in enumerate(palette):
+        color_to_symbol[code] = symbol_for_index(i)
 
     pattern = []
     for y in range(grid_size):
         row = []
         for x in range(grid_size):
-            row.append(color_to_symbol[tuple(quant_pixels[y, x])])
+            row.append(color_to_symbol[dmc_grid[y][x]])
         pattern.append(row)
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -241,11 +245,10 @@ def generate_pattern(input_path, output_path, grid_size, max_colors):
 
     legend = [["Symbol", "Swatch", "DMC Code", "Color Name", "Stitches"]]
     legend_rows = []
-    for color, sym in color_to_symbol.items():
-        code = palette_to_dmc[color]
+    for code, sym in color_to_symbol.items():
         name = DMC[code][0]
-        stitch_count = counts[color]
-        legend_rows.append((stitch_count, color, [sym, "", code, name, str(stitch_count)]))
+        stitch_count = dmc_counts[code]
+        legend_rows.append((stitch_count, code, [sym, "", code, name, str(stitch_count)]))
 
     for _, _, row in sorted(legend_rows, key=lambda item: -item[0]):
         legend.append(row)
@@ -261,7 +264,8 @@ def generate_pattern(input_path, output_path, grid_size, max_colors):
         ("FONTNAME", (0, 1), (0, -1), "Courier-Bold"),
     ]
 
-    for row_index, (_, color, _) in enumerate(sorted(legend_rows, key=lambda item: -item[0]), start=1):
+    for row_index, (_, code, _) in enumerate(sorted(legend_rows, key=lambda item: -item[0]), start=1):
+        color = DMC[code][1]
         rgb = colors.Color(color[0] / 255, color[1] / 255, color[2] / 255)
         style_cmds.append(("BACKGROUND", (1, row_index), (1, row_index), rgb))
 
