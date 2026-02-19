@@ -17,7 +17,7 @@
           {% csrf_token %}
           <div class="field">
             <label for="id_image">Image</label>
-            {{ form.image }}
+            <input type="file" name="image" id="id_image" accept="image/*" required />
           </div>
           <div class="field">
             <label for="id_grid_size">Grid Size (stitches per side)</label>
