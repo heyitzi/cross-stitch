@@ -83,6 +83,26 @@ button:hover {
   box-shadow: 0 10px 20px rgba(199, 92, 60, 0.25);
 }
 
+.download {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #fff7f2;
+  display: grid;
+  gap: 8px;
+}
+
+.download a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.download a:hover {
+  text-decoration: underline;
+}
+
 .help {
   align-self: center;
   background: rgba(255, 255, 255, 0.6);

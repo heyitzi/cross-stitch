@@ -13,7 +13,7 @@
         <p class="sub">
           Upload an image and download a printable PDF pattern mapped to DMC floss colors.
         </p>
-        <form method="post" enctype="multipart/form-data" class="form" target="_blank">
+        <form method="post" enctype="multipart/form-data" class="form">
           {% csrf_token %}
           <label class="field">
             <span>Image</span>
@@ -29,6 +29,12 @@
           </label>
           <button type="submit">Generate Pattern</button>
         </form>
+        {% if download_url %}
+          <div class="download">
+            <p>Your pattern is ready.</p>
+            <a href="{{ download_url }}" download>Download PDF</a>
+          </div>
+        {% endif %}
       </section>
       <section class="help">
         <h2>Tips</h2>

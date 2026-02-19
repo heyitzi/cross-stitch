@@ -1,5 +1,4 @@
 from uuid import uuid4
-from django.http import FileResponse
 from django.shortcuts import render
 from django.conf import settings
 from .forms import PatternForm
@@ -7,6 +6,7 @@ from .stitch import generate_pattern
 
 
 def index(request):
+    download_url = None
     if request.method == "POST":
         form = PatternForm(request.POST, request.FILES)
         if form.is_valid():
@@ -27,13 +27,12 @@ def index(request):
 
             generate_pattern(image_path, output_path, grid_size, max_colors)
 
-            return FileResponse(
-                output_path.open("rb"),
-                as_attachment=True,
-                filename="cross_stitch_pattern.pdf",
-                content_type="application/pdf",
-            )
+            download_url = f"{settings.MEDIA_URL}patterns/{output_path.name}"
     else:
         form = PatternForm()
 
-    return render(request, "generator/index.html", {"form": form})
+    return render(
+        request,
+        "generator/index.html",
+        {"form": form, "download_url": download_url},
+    )
