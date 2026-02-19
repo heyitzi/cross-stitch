@@ -32,7 +32,9 @@
         {% if download_name %}
           <div class="download">
             <p>Your pattern is ready.</p>
-            <a href="{% url 'download_pattern' filename=download_name %}">Download PDF</a>
+            <a href="{% url 'download_pattern' filename=download_name %}" target="_blank" rel="noopener" download>
+              Download PDF
+            </a>
           </div>
         {% endif %}
       </section>
