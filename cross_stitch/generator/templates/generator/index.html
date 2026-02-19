@@ -318,7 +318,6 @@
       const dropzone = document.getElementById('dropzone');
       const fileInput = document.getElementById('file-input');
       if (dropzone && fileInput) {
-        dropzone.addEventListener('click', () => fileInput.click());
         dropzone.addEventListener('dragover', (event) => {
           event.preventDefault();
           dropzone.classList.add('is-dragging');
