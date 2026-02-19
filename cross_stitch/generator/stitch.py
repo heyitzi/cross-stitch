@@ -154,6 +154,11 @@ def add_symbol_table(story, pattern, quant_pixels, grid_size, cell):
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ("FONTNAME", (0, 0), (-1, -1), "Courier-Bold"),
         ("FONTSIZE", (0, 0), (-1, -1), max(4, int(cell * 0.58))),
+        ("LEADING", (0, 0), (-1, -1), max(4, int(cell * 0.58))),
+        ("TOPPADDING", (0, 0), (-1, -1), 0),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
     ]
 
     for y in range(grid_size):
