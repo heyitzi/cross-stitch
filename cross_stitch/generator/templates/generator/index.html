@@ -253,30 +253,29 @@
       const aidaSelect = document.querySelector('[data-aida]');
       const fabricOutput = document.querySelector('[data-fabric-output]');
 
-      const updateGrid = (value) => {
-        gridInputs.forEach((input) => {
-          input.value = value;
-        });
-        if (gridHidden) {
-          gridHidden.value = value;
-        }
-        updateFabricSize();
-      };
-
       const updateFabricSize = () => {
         if (!fabricOutput || !aidaSelect || !gridInputs.length) return;
-        const stitches = parseFloat(gridInputs[0].value);
+        const stitchesWidth = parseFloat(gridInputs[0].value);
+        const stitchesHeight = parseFloat(gridInputs[1].value);
         const aida = parseFloat(aidaSelect.value);
-        if (!stitches || !aida) return;
-        const cm = stitches / (aida / 2.54);
-        const rounded = Math.round(cm * 10) / 10;
-        fabricOutput.textContent = `Fabric size needed: ${rounded} cm × ${rounded} cm`;
+        if (!stitchesWidth || !stitchesHeight || !aida) return;
+        const cmWidth = stitchesWidth / (aida / 2.54);
+        const cmHeight = stitchesHeight / (aida / 2.54);
+        const roundedWidth = Math.round(cmWidth * 10) / 10;
+        const roundedHeight = Math.round(cmHeight * 10) / 10;
+        fabricOutput.textContent = `Fabric size needed: ${roundedWidth} cm × ${roundedHeight} cm`;
       };
 
       gridInputs.forEach((input) => {
         input.addEventListener('input', () => {
           const nextValue = Math.max(10, Math.min(200, parseInt(input.value || 0, 10)));
-          updateGrid(Number.isFinite(nextValue) ? nextValue : 10);
+          input.value = Number.isFinite(nextValue) ? nextValue : 10;
+          const width = parseInt(gridInputs[0].value || 10, 10);
+          const height = parseInt(gridInputs[1].value || 10, 10);
+          if (gridHidden) {
+            gridHidden.value = Math.min(width, height);
+          }
+          updateFabricSize();
         });
       });
 
