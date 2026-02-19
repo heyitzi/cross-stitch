@@ -160,7 +160,7 @@
           </div>
           <div class="pattern-viewer-body is-collapsed" data-preview-body>
             <iframe
-              src="{% if download_name %}{% url 'download_pattern' filename=download_name %}{% else %}/static/generator/assets/pattern-reference.pdf{% endif %}"
+              src="{% if download_name %}{% url 'preview_pattern' filename=download_name %}{% else %}/static/generator/assets/pattern-reference.pdf{% endif %}"
               title="Pattern PDF preview"
             ></iframe>
           </div>

@@ -1,18 +1,34 @@
-from uuid import uuid4
 import shutil
 import subprocess
+from uuid import uuid4
+
+from django.conf import settings
 from django.http import FileResponse, Http404
 from django.shortcuts import render
-from django.conf import settings
+
 from .forms import PatternForm
 from .stitch import generate_pattern
 
 
-def download_pattern(request, filename):
+def _get_pattern_path(filename):
     pattern_path = (settings.MEDIA_ROOT / "patterns" / filename).resolve()
     patterns_root = (settings.MEDIA_ROOT / "patterns").resolve()
     if not str(pattern_path).startswith(str(patterns_root)) or not pattern_path.exists():
         raise Http404("Pattern not found.")
+    return pattern_path
+
+
+def preview_pattern(request, filename):
+    pattern_path = _get_pattern_path(filename)
+    return FileResponse(
+        pattern_path.open("rb"),
+        as_attachment=False,
+        content_type="application/pdf",
+    )
+
+
+def download_pattern(request, filename):
+    pattern_path = _get_pattern_path(filename)
 
     return FileResponse(
         pattern_path.open("rb"),
