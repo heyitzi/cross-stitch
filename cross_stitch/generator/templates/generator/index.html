@@ -22,7 +22,6 @@
           class="sidebar-card"
           method="post"
           enctype="multipart/form-data"
-          data-tab-scope="size"
         >
           {% csrf_token %}
           <p class="section-title">Upload</p>
@@ -38,42 +37,27 @@
             <span class="chip">DMC palette</span>
           </div>
           <input type="hidden" name="size_mode" value="grid" />
-          <div class="tab-row" data-tab-group="size">
-            <button class="tab-button is-active" data-tab="grid" type="button">Grid size</button>
-            <button class="tab-button" data-tab="fabric" type="button">Fabric size</button>
-          </div>
-          <div class="tab-panel is-active" data-tab-panel="grid">
-            <label class="field">
-              <span>Grid size</span>
-              <select name="grid_size">
-                <option value="64">64 x 64</option>
-                <option value="96">96 x 96</option>
-                <option value="128" selected>128 x 128</option>
-                <option value="160">160 x 160</option>
-              </select>
-            </label>
-          </div>
-          <div class="tab-panel" data-tab-panel="fabric">
-            <div class="field-row">
-              <label class="field">
-                <span>Fabric width (cm)</span>
-                <input type="number" name="fabric_width_cm" min="5" max="100" placeholder="24" />
-              </label>
-              <label class="field">
-                <span>Fabric height (cm)</span>
-                <input type="number" name="fabric_height_cm" min="5" max="100" placeholder="30" />
-              </label>
+          <label class="field">
+            <span>Grid size (stitches)</span>
+            <div class="grid-size-row">
+              <input type="number" min="10" max="200" value="128" data-grid-input="width" />
+              <span class="grid-sep">x</span>
+              <input type="number" min="10" max="200" value="128" data-grid-input="height" />
+              <input type="hidden" name="grid_size" value="128" />
             </div>
-            <label class="field">
-              <span>Aida count</span>
-              <select name="aida_count">
-                <option value="11">11 count</option>
-                <option value="14" selected>14 count</option>
-                <option value="16">16 count</option>
-                <option value="18">18 count</option>
-              </select>
-            </label>
-          </div>
+          </label>
+          <label class="field">
+            <span>Aida count</span>
+            <select name="aida_count" data-aida>
+              <option value="11">11 count</option>
+              <option value="14" selected>14 count</option>
+              <option value="16">16 count</option>
+              <option value="18">18 count</option>
+            </select>
+          </label>
+          <p class="fabric-output" data-fabric-output>
+            Fabric size needed: 23.2 cm × 23.2 cm
+          </p>
           <label class="field">
             <span>Max colours</span>
             <div class="range-row">
@@ -264,32 +248,43 @@
         });
       }
 
-      document.querySelectorAll('[data-tab-group]').forEach((group) => {
-        const buttons = group.querySelectorAll('[data-tab]');
-        buttons.forEach((button) => {
-          button.addEventListener('click', () => {
-            const tab = button.dataset.tab;
-            buttons.forEach((btn) => btn.classList.remove('is-active'));
-            button.classList.add('is-active');
+      const gridInputs = document.querySelectorAll('[data-grid-input]');
+      const gridHidden = document.querySelector('input[name=\"grid_size\"]');
+      const aidaSelect = document.querySelector('[data-aida]');
+      const fabricOutput = document.querySelector('[data-fabric-output]');
 
-            const scope = group.closest('[data-tab-scope]');
-            if (!scope) return;
+      const updateGrid = (value) => {
+        gridInputs.forEach((input) => {
+          input.value = value;
+        });
+        if (gridHidden) {
+          gridHidden.value = value;
+        }
+        updateFabricSize();
+      };
 
-            scope.querySelectorAll('[data-tab-panel]').forEach((panel) => {
-              if (panel.dataset.tabPanel === tab) {
-                panel.classList.add('is-active');
-              } else {
-                panel.classList.remove('is-active');
-              }
-            });
+      const updateFabricSize = () => {
+        if (!fabricOutput || !aidaSelect || !gridInputs.length) return;
+        const stitches = parseFloat(gridInputs[0].value);
+        const aida = parseFloat(aidaSelect.value);
+        if (!stitches || !aida) return;
+        const cm = stitches / (aida / 2.54);
+        const rounded = Math.round(cm * 10) / 10;
+        fabricOutput.textContent = `Fabric size needed: ${rounded} cm × ${rounded} cm`;
+      };
 
-            const sizeModeInput = scope.querySelector('input[name=\"size_mode\"]');
-            if (sizeModeInput) {
-              sizeModeInput.value = tab;
-            }
-          });
+      gridInputs.forEach((input) => {
+        input.addEventListener('input', () => {
+          const nextValue = Math.max(10, Math.min(200, parseInt(input.value || 0, 10)));
+          updateGrid(Number.isFinite(nextValue) ? nextValue : 10);
         });
       });
+
+      if (aidaSelect) {
+        aidaSelect.addEventListener('change', updateFabricSize);
+      }
+
+      updateFabricSize();
 
       const modal = document.querySelector('[data-modal]');
       document.querySelectorAll('[data-modal-open]').forEach((button) => {

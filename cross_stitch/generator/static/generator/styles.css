@@ -204,6 +204,32 @@ body {
   gap: 12px;
 }
 
+.grid-size-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.grid-size-row input {
+  text-align: center;
+}
+
+.grid-sep {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.fabric-output {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  background: #fbfaf7;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
 .range-row {
   display: flex;
   align-items: center;
