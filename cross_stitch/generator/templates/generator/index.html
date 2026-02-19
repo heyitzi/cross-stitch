@@ -15,18 +15,18 @@
         </p>
         <form method="post" enctype="multipart/form-data" class="form">
           {% csrf_token %}
-          <label class="field">
-            <span>Image</span>
+          <div class="field">
+            <label for="id_image">Image</label>
             {{ form.image }}
-          </label>
-          <label class="field">
-            <span>Grid Size (stitches per side)</span>
+          </div>
+          <div class="field">
+            <label for="id_grid_size">Grid Size (stitches per side)</label>
             {{ form.grid_size }}
-          </label>
-          <label class="field">
-            <span>Max Colors</span>
+          </div>
+          <div class="field">
+            <label for="id_max_colors">Max Colors</label>
             {{ form.max_colors }}
-          </label>
+          </div>
           <button type="submit">Generate Pattern</button>
         </form>
         {% if download_url %}
