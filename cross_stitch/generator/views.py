@@ -1,5 +1,6 @@
 import shutil
 import subprocess
+from urllib.parse import urlencode
 from uuid import uuid4
 
 from django.conf import settings
@@ -100,25 +101,36 @@ def index(request):
             if pattern_path.exists():
                 pattern_image = f"{settings.MEDIA_URL}previews/{pattern_path.name}"
 
-            request.session["latest_pattern"] = {
-                "download_name": download_name,
-                "preview_image": preview_image,
-                "pattern_image": pattern_image,
-                "colors_used": colors_used,
-                "grid_size_used": grid_size_used,
-                "aida_count_used": aida_count_used,
-            }
-            return redirect(f"{reverse('index')}?generated=1")
+            query = urlencode(
+                {
+                    "generated": "1",
+                    "download_name": download_name or "",
+                    "preview_image": preview_image or "",
+                    "pattern_image": pattern_image or "",
+                    "colors_used": str(colors_used) if colors_used is not None else "",
+                    "grid_size_used": str(grid_size_used),
+                    "aida_count_used": str(aida_count_used),
+                }
+            )
+            return redirect(f"{reverse('index')}?{query}")
     else:
         form = PatternForm()
-        latest_pattern = request.session.get("latest_pattern")
-        if request.GET.get("generated") == "1" and latest_pattern:
-            download_name = latest_pattern.get("download_name")
-            preview_image = latest_pattern.get("preview_image")
-            pattern_image = latest_pattern.get("pattern_image")
-            colors_used = latest_pattern.get("colors_used")
-            grid_size_used = latest_pattern.get("grid_size_used", grid_size_used)
-            aida_count_used = latest_pattern.get("aida_count_used", aida_count_used)
+        if request.GET.get("generated") == "1":
+            download_name = request.GET.get("download_name") or None
+            preview_image = request.GET.get("preview_image") or None
+            pattern_image = request.GET.get("pattern_image") or None
+
+            colors_value = request.GET.get("colors_used")
+            if colors_value and colors_value.isdigit():
+                colors_used = int(colors_value)
+
+            grid_value = request.GET.get("grid_size_used")
+            if grid_value and grid_value.isdigit():
+                grid_size_used = int(grid_value)
+
+            aida_value = request.GET.get("aida_count_used")
+            if aida_value and aida_value.isdigit():
+                aida_count_used = int(aida_value)
 
     return render(
         request,
