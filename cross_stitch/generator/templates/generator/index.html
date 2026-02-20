@@ -143,7 +143,7 @@
             <div>
               <p class="section-title">Full pattern</p>
               <h3>Dog with Christmas lights</h3>
-              <p class="muted">Preview the full PDF and download when ready.</p>
+              <p class="muted">Preview the full pattern pages and download when ready.</p>
             </div>
             <div class="viewer-actions">
               <button class="ghost-button" type="button" data-preview-toggle>Show preview</button>
@@ -159,10 +159,18 @@
             </div>
           </div>
           <div class="pattern-viewer-body is-collapsed" data-preview-body>
-            <iframe
-              src="{% if download_name %}{% url 'preview_pattern' filename=download_name %}{% else %}/static/generator/assets/pattern-reference.pdf{% endif %}"
-              title="Pattern PDF preview"
-            ></iframe>
+            <div class="pattern-pages">
+              <img
+                class="pattern-page"
+                src="{% if preview_image %}{{ preview_image }}{% else %}/static/generator/assets/pattern-page-1.png{% endif %}"
+                alt="Pattern preview page 1"
+              />
+              <img
+                class="pattern-page"
+                src="{% if pattern_image %}{{ pattern_image }}{% else %}/static/generator/assets/pattern-page-2.png{% endif %}"
+                alt="Pattern preview page 2"
+              />
+            </div>
           </div>
         </section>
 
