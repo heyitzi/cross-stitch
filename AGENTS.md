@@ -12,3 +12,7 @@
 - Download button should be clearly visible and should use the generated PDF when available; fallback to the static reference PDF.
 - Colours used in stats should reflect actual colors in the generated pattern (not a static value).
 - Backend generates preview PNGs from the generated PDF (pages 1 and 2) using `pdftoppm` and serves them from `MEDIA_ROOT/previews/`.
+
+## Workflow
+
+- When the user asks to "start the server", assume activating the project virtualenv first (without asking), then run the server.
