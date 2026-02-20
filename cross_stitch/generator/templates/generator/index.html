@@ -95,56 +95,56 @@
           </div>
         </header>
 
-        <section class="featured-panel pattern-section" data-preview-panel>
-          <div class="featured-info">
-            <div class="viewer-actions">
-              <button class="ghost-button" type="button" data-preview-toggle>Show preview</button>
-              {% if download_name %}
+        {% if download_name %}
+          <section class="featured-panel pattern-section" data-preview-panel>
+            <div class="featured-info">
+              <div class="viewer-actions">
+                <button class="ghost-button" type="button" data-preview-toggle>Show preview</button>
                 <a class="primary-button" href="{% url 'download_pattern' filename=download_name %}" download>
                   Download PDF
                 </a>
-              {% else %}
-                <a class="primary-button" href="/static/generator/assets/pattern-reference.pdf" download>
-                  Download PDF
-                </a>
-              {% endif %}
-            </div>
-            <div class="stats">
-              <div>
-                <p class="stat-value">{{ grid_size_used }} x {{ grid_size_used }}</p>
-                <p class="stat-label">Grid</p>
               </div>
-              <div>
-                <p class="stat-value">{% if colors_used %}{{ colors_used }}{% else %}--{% endif %}</p>
-                <p class="stat-label">Colours</p>
-              </div>
-              <div>
-                <p class="stat-value">Aida {{ aida_count_used }}</p>
-                <p class="stat-label">Fabric</p>
+              <div class="stats">
+                <div>
+                  <p class="stat-value">{{ grid_size_used }} x {{ grid_size_used }}</p>
+                  <p class="stat-label">Grid</p>
+                </div>
+                <div>
+                  <p class="stat-value">{% if colors_used %}{{ colors_used }}{% else %}--{% endif %}</p>
+                  <p class="stat-label">Colours</p>
+                </div>
+                <div>
+                  <p class="stat-value">Aida {{ aida_count_used }}</p>
+                  <p class="stat-label">Fabric</p>
+                </div>
               </div>
             </div>
-          </div>
-          <div class="pattern-preview">
-            <img
-              src="{% if preview_image %}{{ preview_image }}{% else %}/static/generator/assets/pattern-page-1.png{% endif %}"
-              alt="Pixelated preview of your pattern"
-            />
-          </div>
-          <div class="pattern-viewer-body is-collapsed" data-preview-body>
-            <div class="pattern-pages">
+            <div class="pattern-preview">
               <img
-                class="pattern-page"
                 src="{% if preview_image %}{{ preview_image }}{% else %}/static/generator/assets/pattern-page-1.png{% endif %}"
-                alt="Pattern preview page 1"
-              />
-              <img
-                class="pattern-page"
-                src="{% if pattern_image %}{{ pattern_image }}{% else %}/static/generator/assets/pattern-page-2.png{% endif %}"
-                alt="Pattern preview page 2"
+                alt="Pixelated preview of your pattern"
               />
             </div>
-          </div>
-        </section>
+            <div class="pattern-viewer-body is-collapsed" data-preview-body>
+              <div class="pattern-pages">
+                <img
+                  class="pattern-page"
+                  src="{% if preview_image %}{{ preview_image }}{% else %}/static/generator/assets/pattern-page-1.png{% endif %}"
+                  alt="Pattern preview page 1"
+                />
+                <img
+                  class="pattern-page"
+                  src="{% if pattern_image %}{{ pattern_image }}{% else %}/static/generator/assets/pattern-page-2.png{% endif %}"
+                  alt="Pattern preview page 2"
+                />
+              </div>
+            </div>
+          </section>
+        {% else %}
+          <section class="featured-panel empty-state-panel">
+            <p>Generate a pattern to start creating.</p>
+          </section>
+        {% endif %}
 
 
       </main>
