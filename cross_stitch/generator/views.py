@@ -42,12 +42,18 @@ def index(request):
     download_name = None
     preview_image = None
     pattern_image = None
+    colors_used = None
+    grid_size_used = 128
+    aida_count_used = 14
     if request.method == "POST":
         form = PatternForm(request.POST, request.FILES)
         if form.is_valid():
             image = form.cleaned_data["image"]
             grid_size = form.cleaned_data["grid_size"]
             max_colors = form.cleaned_data["max_colors"]
+            aida_count = form.cleaned_data.get("aida_count") or aida_count_used
+            grid_size_used = grid_size
+            aida_count_used = aida_count
 
             upload_dir = settings.MEDIA_ROOT / "uploads"
             upload_dir.mkdir(parents=True, exist_ok=True)
@@ -60,7 +66,7 @@ def index(request):
             output_dir.mkdir(parents=True, exist_ok=True)
             output_path = output_dir / f"{uuid4().hex}_pattern.pdf"
 
-            generate_pattern(image_path, output_path, grid_size, max_colors)
+            colors_used = generate_pattern(image_path, output_path, grid_size, max_colors)
 
             download_name = output_path.name
             preview_dir = settings.MEDIA_ROOT / "previews"
@@ -103,5 +109,8 @@ def index(request):
             "download_name": download_name,
             "preview_image": preview_image,
             "pattern_image": pattern_image,
+            "colors_used": colors_used,
+            "grid_size_used": grid_size_used,
+            "aida_count_used": aida_count_used,
         },
     )

@@ -443,6 +443,10 @@ h1 {
   gap: 12px;
 }
 
+.pattern-section .pattern-preview {
+  cursor: default;
+}
+
 .pattern-preview img {
   width: 100%;
   border-radius: 18px;
@@ -494,6 +498,10 @@ h1 {
   border: none;
   overflow: visible;
   background: transparent;
+}
+
+.pattern-section .pattern-viewer-body {
+  grid-column: 1 / -1;
 }
 
 .pattern-viewer-body.is-collapsed {

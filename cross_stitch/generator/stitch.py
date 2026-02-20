@@ -216,6 +216,7 @@ def generate_pattern(input_path, output_path, grid_size, max_colors):
         dmc_grid.append(row)
 
     palette = [c for c, _ in sorted(dmc_counts.items(), key=lambda x: -x[1])]
+    colors_used = len(palette)
 
     color_to_symbol = {}
     for i, code in enumerate(palette):
@@ -301,3 +302,4 @@ def generate_pattern(input_path, output_path, grid_size, max_colors):
     story.append(legend_table)
 
     doc.build(story)
+    return colors_used
