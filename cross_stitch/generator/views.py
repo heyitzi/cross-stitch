@@ -4,7 +4,8 @@ from uuid import uuid4
 
 from django.conf import settings
 from django.http import FileResponse, Http404
-from django.shortcuts import render
+from django.shortcuts import redirect, render
+from django.urls import reverse
 
 from .forms import PatternForm
 from .stitch import generate_pattern
@@ -98,8 +99,26 @@ def index(request):
                 preview_image = f"{settings.MEDIA_URL}previews/{preview_path.name}"
             if pattern_path.exists():
                 pattern_image = f"{settings.MEDIA_URL}previews/{pattern_path.name}"
+
+            request.session["latest_pattern"] = {
+                "download_name": download_name,
+                "preview_image": preview_image,
+                "pattern_image": pattern_image,
+                "colors_used": colors_used,
+                "grid_size_used": grid_size_used,
+                "aida_count_used": aida_count_used,
+            }
+            return redirect(f"{reverse('index')}?generated=1")
     else:
         form = PatternForm()
+        latest_pattern = request.session.get("latest_pattern")
+        if request.GET.get("generated") == "1" and latest_pattern:
+            download_name = latest_pattern.get("download_name")
+            preview_image = latest_pattern.get("preview_image")
+            pattern_image = latest_pattern.get("pattern_image")
+            colors_used = latest_pattern.get("colors_used")
+            grid_size_used = latest_pattern.get("grid_size_used", grid_size_used)
+            aida_count_used = latest_pattern.get("aida_count_used", aida_count_used)
 
     return render(
         request,
